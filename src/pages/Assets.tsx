@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import CreateAssetModal from '../components/CreateAssetModal'
 import type { Asset } from '../types/assets'
+import { useVerification } from '../context/VerificationContext'
 
 // Mock data for initial render or fallback
 const MOCK_ASSETS: Asset[] = [
@@ -30,13 +31,14 @@ export default function Assets() {
     const [assets, setAssets] = useState<Asset[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+    const { verifiedAddress } = useVerification()
+
 
     const fetchAssets = async () => {
         setIsLoading(true)
         try {
             // Replace with actual merchant_id from context/auth
-            const merchantId = 'current_merchant_id'
-            const res = await fetch(`${import.meta.env.VITE_API_URL}/admin/assets?merchant_id=${merchantId}`)
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`)
             if (res.ok) {
                 const data = await res.json()
                 setAssets(data)

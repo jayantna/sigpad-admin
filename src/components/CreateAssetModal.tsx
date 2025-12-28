@@ -5,6 +5,7 @@ import { parseEther, decodeEventLog } from 'viem'
 import type { AssetType, CreateAssetRequest } from '../types/assets'
 import { abi as ERC20Abi } from '../abi/CraftERC20Token/abi'
 import { abi as ERC721Abi } from '../abi/CraftERC721Token/abi'
+import { useVerification } from '../context/VerificationContext'
 
 // TODO: Update with actual Factory addresses on Base Sepolia
 const FACTORY_ADDRESS_ERC20 = import.meta.env.VITE_FACTORY_ADDRESS_ERC20
@@ -34,14 +35,13 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
     const { writeContractAsync } = useWriteContract()
     const {
         isLoading: isConfirming,
-        isSuccess: isConfirmed,
         data: receipt,
         status: txnStatus,
-        fetchStatus,
-        isFetching,
     } = useWaitForTransactionReceipt({
         hash: txHash,
     })
+    const { verifiedAddress } = useVerification()
+    
 
     // Reset state when modal is opened/closed
     useEffect(() => {
@@ -102,7 +102,7 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
                     const payload: CreateAssetRequest = {
                         name,
                         type,
-                        image_url: imageUrl || (type === 'FUNGIBLE' ? `'https://placehold.co/100x100/8b5cf6/ffffff?text='+${ticker}` : ''),
+                        image_url: imageUrl || (type === 'FUNGIBLE' ? `https://placehold.co/100x100/8b5cf6/ffffff?text=${ticker}` : ''),
                         ticker,
                         initial_supply: type === 'FUNGIBLE' ? initialSupply : undefined,
                         collection_name: type === 'NFT' ? name : undefined,
@@ -111,7 +111,7 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
 
                     // Mocking the API call if backend is not reachable
                     try {
-                        const response = await fetch(`${import.meta.env.VITE_API_URL}/admin/assets`, {
+                        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(payload)
