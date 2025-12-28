@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import Assets from './pages/Assets.tsx'
+import AssetView from './pages/AssetView.tsx'
 import Layout from './Layout.tsx'
 import { Web3Provider } from './provider/Web3Provider.tsx'
 import { VerificationProvider } from './context/VerificationContext.tsx'
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/" element={<App />} />
               <Route element={<ProtectedRoute />}>
                 <Route path="/assets" element={<Assets />} />
+                <Route path="/assets/view" element={<AssetView />} />
               </Route>
             </Route>
           </Routes>

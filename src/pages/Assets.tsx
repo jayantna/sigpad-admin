@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import CreateAssetModal from '../components/CreateAssetModal'
 import type { Asset } from '../types/assets'
 import { useVerification } from '../context/VerificationContext'
@@ -8,6 +9,7 @@ import axios from 'axios'
 const SKELETON_ITEMS = Array.from({ length: 8 })
 
 export default function Assets() {
+    const navigate = useNavigate()
     const [assets, setAssets] = useState<Asset[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -94,7 +96,7 @@ export default function Assets() {
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {assets.map(asset => (
-                        <div key={asset.id || asset.contract_address} className="group relative bg-surface/50 border border-white/5 rounded-2xl overflow-hidden hover:border-primary/30 transition-all hover:shadow-lg hover:shadow-primary/5">
+                        <div key={asset.id || asset.contract_address} onClick={() => navigate(`/assets/view?contract_address=${asset.contract_address}`)} className="group relative bg-surface/50 border border-white/5 rounded-2xl overflow-hidden hover:border-primary/30 transition-all hover:shadow-lg hover:shadow-primary/5 cursor-pointer">
                             <div className="aspect-square bg-gradient-to-br from-white/5 to-transparent p-6 flex items-center justify-center relative">
                                 {asset.type === 'FUNGIBLE' ? (
                                     <div className="w-24 h-24 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30 shadow-[0_0_30px_rgba(139,92,246,0.3)] transition-transform group-hover:scale-105">
@@ -125,13 +127,11 @@ export default function Assets() {
                                 {asset.type === 'FUNGIBLE' ? (
                                     <p className="text-sm font-mono text-primary">{asset.ticker}</p>
                                 ) : (
-                                    <p className="text-sm text-zinc-400">{asset.collection_name}</p>
+                                    <p className="text-sm font-mono text-primary">{asset.ticker}</p>
                                 )}
                                 <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
                                     <span className="text-xs text-zinc-500">
-                                        {asset.contract_address
-                                            ? `${asset.contract_address.slice(0, 6)}...`
-                                            : 'Pending Deployment'}
+                                        {asset.contract_address.slice(0, 6)}...{asset.contract_address.slice(-6)}
                                     </span>
                                     <span className={`w-2 h-2 rounded-full ${asset.contract_address ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
                                 </div>
