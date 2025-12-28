@@ -1,6 +1,6 @@
 import { createAppKit } from '@reown/appkit/react'
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi'
-import { mainnet, arbitrum } from '@reown/appkit/networks'
+import { baseSepolia } from '@reown/appkit/networks'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WagmiProvider } from 'wagmi'
 import type { PropsWithChildren } from 'react'
@@ -9,7 +9,7 @@ import type { PropsWithChildren } from 'react'
 const projectId = import.meta.env.VITE_PROJECT_ID
 
 // 2. Set up Wagmi Adapter
-export const networks = [mainnet, arbitrum]
+export const networks = [baseSepolia]
 
 export const wagmiAdapter = new WagmiAdapter({
     projectId,
@@ -28,7 +28,7 @@ const metadata = {
 // 4. Create the modal
 createAppKit({
     adapters: [wagmiAdapter],
-    networks: [mainnet, arbitrum],
+    networks: [baseSepolia],
     metadata,
     projectId,
     features: {
