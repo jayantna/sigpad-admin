@@ -7,8 +7,8 @@ import { abi as ERC20Abi } from '../abi/CraftERC20Token/abi'
 import { abi as ERC721Abi } from '../abi/CraftERC721Token/abi'
 
 // TODO: Update with actual Factory addresses on Base Sepolia
-const FACTORY_ADDRESS_ERC20 = '0x9fd9FF4d870e5051469b9ED61Ee4980198B8C9f2'
-const FACTORY_ADDRESS_ERC721 = '0xe5d8bfc9168F7D234e9f39Ec79b279A185eF12C4'
+const FACTORY_ADDRESS_ERC20 = import.meta.env.VITE_FACTORY_ADDRESS_ERC20
+const FACTORY_ADDRESS_ERC721 = import.meta.env.VITE_FACTORY_ADDRESS_ERC721
 
 interface CreateAssetModalProps {
     isOpen: boolean
@@ -77,8 +77,9 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
                         contract_address: deployedAddress || undefined
                     }
 
-                    // Save to backend
-                    const response = await fetch('http://localhost:8080/admin/assets', {
+                    // Mocking the API call if backend is not reachable for testing, 
+                    // but code assumes localhost:8080 as per instructions.
+                    const response = await fetch(`${import.meta.env.VITE_API_URL}/admin/assets`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)

@@ -36,7 +36,7 @@ export default function Assets() {
         try {
             // Replace with actual merchant_id from context/auth
             const merchantId = 'current_merchant_id'
-            const res = await fetch(`http://localhost:8080/admin/assets?merchant_id=${merchantId}`)
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/admin/assets?merchant_id=${merchantId}`)
             if (res.ok) {
                 const data = await res.json()
                 setAssets(data)
