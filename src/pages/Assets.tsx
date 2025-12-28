@@ -2,30 +2,10 @@ import { useState, useEffect } from 'react'
 import CreateAssetModal from '../components/CreateAssetModal'
 import type { Asset } from '../types/assets'
 import { useVerification } from '../context/VerificationContext'
+import axios from 'axios'
 
-// Mock data for initial render or fallback
-const MOCK_ASSETS: Asset[] = [
-    {
-        id: '1',
-        merchant_id: 'm_123',
-        name: 'Loyalty Point',
-        type: 'FUNGIBLE',
-        image_url: 'https://placehold.co/100x100/8b5cf6/ffffff?text=PTS',
-        ticker: 'PTS',
-        created_at: new Date().toISOString()
-    },
-    {
-        id: '2',
-        merchant_id: 'm_123',
-        name: 'Vip Access Pass',
-        type: 'NFT',
-        image_url: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=2832&auto=format&fit=crop',
-        ticker: 'VIP',
-        collection_name: 'Vip Access Pass',
-        contract_address: '0x123...abc',
-        created_at: new Date().toISOString()
-    }
-]
+// Mock data removed
+const SKELETON_ITEMS = Array.from({ length: 8 })
 
 export default function Assets() {
     const [assets, setAssets] = useState<Asset[]>([])
@@ -37,19 +17,23 @@ export default function Assets() {
     const fetchAssets = async () => {
         setIsLoading(true)
         try {
-            // Replace with actual merchant_id from context/auth
-            const res = await fetch(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`)
-            if (res.ok) {
-                const data = await res.json()
-                setAssets(data)
+            const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`)
+            if (res.data && res.data.contracts) {
+                // The API returns contracts as an object keyed by address
+                // @ts-ignore
+                const assetsArray: Asset[] = Object.values(res.data.contracts).map((asset: any) => ({
+                    ...asset,
+                    // Ensure id is present, using contract_address as fallback
+                    id: asset.contract_address,
+                }))
+                // Sort by updatedAt desc if possible, or just used as is
+                setAssets(assetsArray)
             } else {
-                // Fallback to mock data if backend not ready
-                console.warn('Using mock data')
-                setAssets(MOCK_ASSETS)
+                setAssets([])
             }
         } catch (error) {
             console.error('Failed to fetch assets', error)
-            setAssets(MOCK_ASSETS)
+            setAssets([])
         } finally {
             setIsLoading(false)
         }
@@ -75,8 +59,23 @@ export default function Assets() {
             </div>
 
             {isLoading ? (
-                <div className="flex justify-center py-20">
-                    <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {SKELETON_ITEMS.map((_, i) => (
+                        <div key={i} className="bg-surface/30 border border-white/5 rounded-2xl overflow-hidden animate-pulse">
+                            <div className="aspect-square bg-white/5 p-6 flex items-center justify-center relative">
+                                <div className="w-24 h-24 rounded-full bg-white/10"></div>
+                                <div className="absolute top-3 right-3 w-12 h-5 bg-white/10 rounded-md"></div>
+                            </div>
+                            <div className="p-5 space-y-3">
+                                <div className="h-6 w-3/4 bg-white/10 rounded"></div>
+                                <div className="h-4 w-1/4 bg-white/10 rounded"></div>
+                                <div className="pt-4 border-t border-white/5 flex items-center justify-between">
+                                    <div className="h-4 w-24 bg-white/10 rounded"></div>
+                                    <div className="w-2 h-2 rounded-full bg-white/10"></div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
                 </div>
             ) : assets.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 bg-surface/30 border border-white/5 rounded-3xl">
@@ -95,7 +94,7 @@ export default function Assets() {
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {assets.map(asset => (
-                        <div key={asset.id} className="group relative bg-surface/50 border border-white/5 rounded-2xl overflow-hidden hover:border-primary/30 transition-all hover:shadow-lg hover:shadow-primary/5">
+                        <div key={asset.id || asset.contract_address} className="group relative bg-surface/50 border border-white/5 rounded-2xl overflow-hidden hover:border-primary/30 transition-all hover:shadow-lg hover:shadow-primary/5">
                             <div className="aspect-square bg-gradient-to-br from-white/5 to-transparent p-6 flex items-center justify-center relative">
                                 {asset.type === 'FUNGIBLE' ? (
                                     <div className="w-24 h-24 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30 shadow-[0_0_30px_rgba(139,92,246,0.3)] transition-transform group-hover:scale-105">

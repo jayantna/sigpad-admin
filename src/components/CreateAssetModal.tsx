@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
 import { parseEther, decodeEventLog } from 'viem'
+import axios from 'axios'
 import type { AssetType, CreateAssetRequest } from '../types/assets'
 import { abi as ERC20Abi } from '../abi/CraftERC20Token/abi'
 import { abi as ERC721Abi } from '../abi/CraftERC721Token/abi'
@@ -41,7 +42,7 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
         hash: txHash,
     })
     const { verifiedAddress } = useVerification()
-    
+
 
     // Reset state when modal is opened/closed
     useEffect(() => {
@@ -111,15 +112,7 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
 
                     // Mocking the API call if backend is not reachable
                     try {
-                        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        })
-
-                        if (!response.ok) {
-                            console.warn('Backend not reachable, but token deployed on-chain')
-                        }
+                        await axios.post(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`, payload)
                     } catch (err) {
                         console.warn('Backend sync failed', err)
                     }
