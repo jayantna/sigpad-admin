@@ -73,7 +73,7 @@ export default function AssetView() {
     }
 
     return (
-        <div className="w-full max-w-4xl mx-auto p-6 animate-fade-in">
+        <div className="w-full max-w-4xl mx-auto px-6 pt-28 pb-6 animate-fade-in">
             <button
                 onClick={() => navigate('/assets')}
                 className="group flex items-center gap-2 text-zinc-400 hover:text-white transition-colors mb-8"

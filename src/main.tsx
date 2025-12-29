@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import Assets from './pages/Assets.tsx'
+import Strategies from './pages/Strategies.tsx'
+import StrategyBuilder from './pages/StrategyBuilder.tsx'
 import AssetView from './pages/AssetView.tsx'
 import Layout from './Layout.tsx'
 import { Web3Provider } from './provider/Web3Provider.tsx'
@@ -22,6 +24,8 @@ createRoot(document.getElementById('root')!).render(
               <Route element={<ProtectedRoute />}>
                 <Route path="/assets" element={<Assets />} />
                 <Route path="/assets/view" element={<AssetView />} />
+                <Route path="/strategies" element={<Strategies />} />
+                <Route path="/strategies/new" element={<StrategyBuilder />} />
               </Route>
             </Route>
           </Routes>

@@ -45,7 +45,7 @@ export default function Assets() {
     }, [])
 
     return (
-        <div className="w-full max-w-6xl p-6 mx-auto animate-fade-in relative z-0">
+        <div className="w-full max-w-6xl px-6 pt-28 pb-6 mx-auto animate-fade-in relative z-0">
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-white mb-2">Asset Library</h1>

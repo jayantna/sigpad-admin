@@ -1,19 +1,22 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useVerification } from '../context/VerificationContext'
 
 export default function Header() {
     const { verifiedAddress, logout } = useVerification()
     const navigate = useNavigate()
+    const location = useLocation()
 
     const handleLogout = () => {
         logout()
         navigate('/')
     }
 
+    const isActive = (path: string) => location.pathname.startsWith(path)
+
     return (
         <>
-            <header className="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-10">
+            <header className="fixed top-0 left-0 w-full p-6 flex justify-between items-center z-50 bg-surface/80 backdrop-blur-xl border-b border-white/5">
                 <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
                     <span className="text-2xl font-bold tracking-tighter bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
                         SigPad Admin
@@ -23,9 +26,15 @@ export default function Header() {
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => navigate('/assets')}
-                            className="px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition-colors"
+                            className={`px-4 py-2 text-sm font-medium transition-colors rounded-full ${isActive('/assets') ? 'text-white bg-white/10' : 'text-zinc-300 hover:text-white'}`}
                         >
                             Assets
+                        </button>
+                        <button
+                            onClick={() => navigate('/strategies')}
+                            className={`px-4 py-2 text-sm font-medium transition-colors rounded-full ${isActive('/strategies') ? 'text-white bg-white/10' : 'text-zinc-300 hover:text-white'}`}
+                        >
+                            Strategies
                         </button>
                         <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full">
                             <span className="text-sm font-mono text-zinc-300">
