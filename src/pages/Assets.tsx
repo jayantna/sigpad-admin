@@ -6,7 +6,7 @@ import { useVerification } from '../context/VerificationContext'
 import axios from 'axios'
 
 // Mock data removed
-const SKELETON_ITEMS = Array.from({ length: 8 })
+const SKELETON_ITEMS = Array.from({ length: 4 })
 
 export default function Assets() {
     const navigate = useNavigate()
@@ -22,7 +22,6 @@ export default function Assets() {
             const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`)
             if (res.data && res.data.contracts) {
                 // The API returns contracts as an object keyed by address
-                // @ts-ignore
                 const assetsArray: Asset[] = Object.values(res.data.contracts).map((asset: any) => ({
                     ...asset,
                     // Ensure id is present, using contract_address as fallback
