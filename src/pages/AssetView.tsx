@@ -23,7 +23,7 @@ export default function AssetView() {
         const fetchAsset = async () => {
             setIsLoading(true)
             try {
-                const url = `${import.meta.env.VITE_API_URL || 'http://localhost:8080'}/api/user/${verifiedAddress}`
+                const url = `${import.meta.env.VITE_API_URL || 'http://localhost:8080'}/api/merchant/${verifiedAddress}`
                 const res = await axios.get(url, {
                     params: {
                         contract_address: contractAddress

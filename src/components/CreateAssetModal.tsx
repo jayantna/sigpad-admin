@@ -112,7 +112,7 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
 
                     // Mocking the API call if backend is not reachable
                     try {
-                        await axios.post(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`, payload)
+                        await axios.post(`${import.meta.env.VITE_API_URL}/api/merchant/${verifiedAddress}`, payload)
                     } catch (err) {
                         console.warn('Backend sync failed', err)
                     }

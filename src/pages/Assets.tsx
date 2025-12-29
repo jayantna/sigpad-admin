@@ -19,7 +19,7 @@ export default function Assets() {
     const fetchAssets = async () => {
         setIsLoading(true)
         try {
-            const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/user/${verifiedAddress}`)
+            const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/merchant/${verifiedAddress}`)
             if (res.data && res.data.contracts) {
                 // The API returns contracts as an object keyed by address
                 const assetsArray: Asset[] = Object.values(res.data.contracts).map((asset: any) => ({
