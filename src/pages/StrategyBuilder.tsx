@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { useVerification } from '../context/VerificationContext'
 import type { Strategy, Rule, Condition, Action } from '../types/strategies'
+import { toast } from 'sonner'
 import type { Asset } from '../types/assets'
 
 export default function StrategyBuilder() {
     const navigate = useNavigate()
+    const { strategyId } = useParams()
     const { verifiedAddress } = useVerification()
     const [isLoadingAssets, setIsLoadingAssets] = useState(true)
+    const [isLoadingStrategy, setIsLoadingStrategy] = useState(false)
     const [assets, setAssets] = useState<Asset[]>([])
     const [isSaving, setIsSaving] = useState(false)
 
-    // Strategy State
     // Strategy State
     const [name, setName] = useState('')
 
@@ -47,12 +49,50 @@ export default function StrategyBuilder() {
         fetchAssets()
     }, [verifiedAddress])
 
+    // Fetch Strategy if editing
+    useEffect(() => {
+        if (!verifiedAddress || !strategyId) return
+
+        const fetchStrategy = async () => {
+            setIsLoadingStrategy(true)
+            try {
+                // Fetch all strategies to find the one we need
+                // Ideally this should be a single fetch endpoint
+                const url = `${import.meta.env.VITE_API_URL}/api/merchant/strategies/${verifiedAddress}`
+                const res = await axios.get(url)
+                if (res.data) {
+                    const strategies: Strategy[] = Array.isArray(res.data) ? res.data : (res.data.strategies || [])
+                    const found = strategies.find(s => s.strategy_id === strategyId || s._id === strategyId)
+
+                    if (found) {
+                        setName(found.name)
+                        if (found.rules && found.rules.length > 0) {
+                            setRule(found.rules[0])
+                        }
+                    } else {
+                        // Strategy not found, maybe redirect or show error
+                        console.error('Strategy not found')
+                        navigate('/strategies')
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to fetch strategy', err)
+            } finally {
+                setIsLoadingStrategy(false)
+            }
+        }
+        fetchStrategy()
+    }, [verifiedAddress, strategyId, navigate])
+
     const handleSave = async () => {
-        if (!name || !verifiedAddress) return
+        if (!name || !verifiedAddress) {
+            toast.error('Please enter a strategy name')
+            return
+        }
 
         setIsSaving(true)
         try {
-            const strategy: Strategy = {
+            const strategyPayload: Partial<Strategy> = {
                 merchant_id: verifiedAddress,
                 name,
                 is_active: true,
@@ -60,14 +100,22 @@ export default function StrategyBuilder() {
                 rules: [rule]
             }
 
-            const url = `${import.meta.env.VITE_API_URL}/api/merchant/strategies/new`
-            // Assume the API expects the strategy object
-            await axios.post(url, strategy)
+            if (strategyId) {
+                // Update
+                const url = `${import.meta.env.VITE_API_URL}/api/merchant/strategies/${verifiedAddress}/${strategyId}`
+                await axios.put(url, strategyPayload)
+                toast.success('Strategy updated successfully')
+            } else {
+                // Create
+                const url = `${import.meta.env.VITE_API_URL}/api/merchant/strategies/new/${verifiedAddress}`
+                await axios.post(url, strategyPayload)
+                toast.success('Strategy created successfully')
+            }
 
             navigate('/strategies')
         } catch (err) {
             console.error('Failed to save strategy', err)
-            // TODO: Show error toast
+            toast.error('Failed to save strategy. Please try again.')
         } finally {
             setIsSaving(false)
         }
@@ -105,7 +153,7 @@ export default function StrategyBuilder() {
         }))
     }
 
-    if (isLoadingAssets) {
+    if (isLoadingAssets || isLoadingStrategy) {
         return (
             <div className="container mx-auto px-4 py-8 animate-fade-in max-w-5xl flex items-center justify-center min-h-[50vh]">
                 <div className="text-zinc-500">Loading Configuration...</div>
@@ -125,7 +173,7 @@ export default function StrategyBuilder() {
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                     </button>
                     <div>
-                        <h1 className="text-2xl font-bold text-white">Create Strategy</h1>
+                        <h1 className="text-2xl font-bold text-white">{strategyId ? 'Edit Strategy' : 'Create Strategy'}</h1>
                         <p className="text-zinc-500 text-sm">Define automated logic for your payments</p>
                     </div>
                 </div>
@@ -135,7 +183,7 @@ export default function StrategyBuilder() {
                     className="flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl transition-all shadow-lg shadow-primary/20"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                    {isSaving ? 'Saving...' : 'Save Strategy'}
+                    {isSaving ? 'Saving...' : (strategyId ? 'Update Strategy' : 'Save Strategy')}
                 </button>
             </div>
 

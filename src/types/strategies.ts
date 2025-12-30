@@ -25,6 +25,7 @@ export interface Rule {
 
 export interface Strategy {
     _id?: string;
+    strategy_id: string;
     merchant_id?: string;
     name: string;
     is_active: boolean;

@@ -26,6 +26,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/assets/view" element={<AssetView />} />
                 <Route path="/strategies" element={<Strategies />} />
                 <Route path="/strategies/new" element={<StrategyBuilder />} />
+                <Route path="/strategies/:strategyId" element={<StrategyBuilder />} />
               </Route>
             </Route>
           </Routes>
