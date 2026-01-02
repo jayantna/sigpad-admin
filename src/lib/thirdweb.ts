@@ -12,3 +12,10 @@ export const chain = baseSepolia;
 
 // Base Sepolia chain ID for comparison
 export const BASE_SEPOLIA_CHAIN_ID = 84532;
+
+// Account Abstraction configuration for smart wallets with gasless transactions
+// sponsorGas enables thirdweb's Paymaster to cover gas fees for users
+export const accountAbstractionConfig = {
+    chain: baseSepolia,
+    sponsorGas: true,
+};

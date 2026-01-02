@@ -2,7 +2,32 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ConnectButton, useActiveAccount, useActiveWalletChain, useSwitchActiveWalletChain } from 'thirdweb/react'
 import { inAppWallet, createWallet } from 'thirdweb/wallets'
-import { client, chain, BASE_SEPOLIA_CHAIN_ID } from './lib/thirdweb'
+import { client, chain, BASE_SEPOLIA_CHAIN_ID, accountAbstractionConfig } from './lib/thirdweb'
+
+// Configure wallets - In-App wallet for email/social with smart account support
+// Smart account enables gasless transactions via thirdweb's Paymaster
+const wallets = [
+  inAppWallet({
+    auth: {
+      options: [
+        "email",
+        "google",
+        "apple",
+        "discord",
+        "telegram",
+        "x",
+        "github",
+        "passkey"
+      ],
+    },
+    // Configure smart account for gasless transactions
+    smartAccount: accountAbstractionConfig,
+  }),
+  createWallet("io.metamask"),
+  createWallet("com.coinbase.wallet"),
+  createWallet("me.rainbow"),
+  createWallet("io.rabby"),
+]
 
 function App() {
   const [status, setStatus] = useState<'idle' | 'connecting' | 'success'>('idle')
@@ -35,28 +60,6 @@ function App() {
   }, [isConnected, chainId, switchChain])
 
   const isWrongNetwork = isConnected && chainId !== BASE_SEPOLIA_CHAIN_ID
-
-  // Configure wallets - In-App wallet for email/social, plus external wallets
-  const wallets = [
-    inAppWallet({
-      auth: {
-        options: [
-          "email",
-          "google",
-          "apple",
-          "discord",
-          "telegram",
-          "x",
-          "github",
-          "passkey"
-        ],
-      },
-    }),
-    createWallet("io.metamask"),
-    createWallet("com.coinbase.wallet"),
-    createWallet("me.rainbow"),
-    createWallet("io.rabby"),
-  ]
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen">
@@ -102,6 +105,7 @@ function App() {
                     client={client}
                     wallets={wallets}
                     chain={chain}
+                    accountAbstraction={accountAbstractionConfig}
                     theme="dark"
                     connectModal={{
                       title: "Sign in to SigPad Admin",
