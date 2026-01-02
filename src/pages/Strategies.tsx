@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAccount } from 'wagmi'
-import { baseSepolia } from '@reown/appkit/networks'
+import { useActiveAccount, useActiveWalletChain } from 'thirdweb/react'
+import { BASE_SEPOLIA_CHAIN_ID } from '../lib/thirdweb'
 import type { Strategy } from '../types/strategies'
 import axios from 'axios'
 
 export default function Strategies() {
     const navigate = useNavigate()
-    const { address, chainId } = useAccount()
-    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
+    const account = useActiveAccount()
+    const activeChain = useActiveWalletChain()
+    const address = account?.address
+    const chainId = activeChain?.id
+    const verifiedAddress = address && chainId === BASE_SEPOLIA_CHAIN_ID ? address : null
     const [strategies, setStrategies] = useState<Strategy[]>([])
     const [isLoading, setIsLoading] = useState(true)
 

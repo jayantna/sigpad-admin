@@ -1,19 +1,25 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
-import { useAccount, useDisconnect } from 'wagmi'
-import { baseSepolia } from '@reown/appkit/networks'
+import { useActiveAccount, useActiveWalletChain, useActiveWallet, useDisconnect } from 'thirdweb/react'
+import { BASE_SEPOLIA_CHAIN_ID } from '../lib/thirdweb'
 
 export default function Header() {
-    const { address, chainId } = useAccount()
+    const account = useActiveAccount()
+    const activeChain = useActiveWalletChain()
+    const wallet = useActiveWallet()
     const { disconnect } = useDisconnect()
     const navigate = useNavigate()
     const location = useLocation()
 
     // Only consider verified if connected to Base Sepolia
-    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
+    const address = account?.address
+    const chainId = activeChain?.id
+    const verifiedAddress = address && chainId === BASE_SEPOLIA_CHAIN_ID ? address : null
 
     const handleLogout = () => {
-        disconnect()
+        if (wallet) {
+            disconnect(wallet)
+        }
         navigate('/')
     }
 

@@ -1,51 +1,10 @@
-import { createAppKit } from '@reown/appkit/react'
-import { WagmiAdapter } from '@reown/appkit-adapter-wagmi'
-import { baseSepolia } from '@reown/appkit/networks'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { WagmiProvider } from 'wagmi'
+import { ThirdwebProvider } from "thirdweb/react";
 import type { PropsWithChildren } from 'react'
-
-// 1. Get projectId
-const projectId = import.meta.env.VITE_PROJECT_ID
-
-// 2. Set up Wagmi Adapter
-export const networks = [baseSepolia]
-
-export const wagmiAdapter = new WagmiAdapter({
-    projectId,
-    networks,
-    ssr: true
-})
-
-// 3. Configure the metadata
-const metadata = {
-    name: 'SigPad Admin',
-    description: 'Admin Dashboard for SigPad',
-    url: 'http://localhost:5173',
-    icons: ['https://avatars.githubusercontent.com/u/37784886']
-}
-
-// 4. Create the modal
-createAppKit({
-    adapters: [wagmiAdapter],
-    networks: [baseSepolia],
-    metadata,
-    projectId,
-    features: {
-        analytics: true,
-        email: false,
-        socials: false
-    }
-})
-
-const queryClient = new QueryClient()
 
 export function Web3Provider({ children }: PropsWithChildren) {
     return (
-        <WagmiProvider config={wagmiAdapter.wagmiConfig}>
-            <QueryClientProvider client={queryClient}>
-                {children}
-            </QueryClientProvider>
-        </WagmiProvider>
+        <ThirdwebProvider>
+            {children}
+        </ThirdwebProvider>
     )
 }

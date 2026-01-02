@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { useAccount } from 'wagmi'
-import { baseSepolia } from '@reown/appkit/networks'
+import { useActiveAccount, useActiveWalletChain } from 'thirdweb/react'
+import { BASE_SEPOLIA_CHAIN_ID } from '../lib/thirdweb'
 import type { Asset } from '../types/assets'
 
 export default function AssetView() {
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const contractAddress = searchParams.get('contract_address')
-    const { address, chainId } = useAccount()
-    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
+    const account = useActiveAccount()
+    const activeChain = useActiveWalletChain()
+    const address = account?.address
+    const chainId = activeChain?.id
+    const verifiedAddress = address && chainId === BASE_SEPOLIA_CHAIN_ID ? address : null
     const [asset, setAsset] = useState<Asset | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 

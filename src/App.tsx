@@ -1,18 +1,22 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAppKit } from '@reown/appkit/react'
-import { useAccount } from 'wagmi'
-import { baseSepolia } from '@reown/appkit/networks'
+import { ConnectButton, useActiveAccount, useActiveWalletChain, useSwitchActiveWalletChain } from 'thirdweb/react'
+import { inAppWallet, createWallet } from 'thirdweb/wallets'
+import { client, chain, BASE_SEPOLIA_CHAIN_ID } from './lib/thirdweb'
 
 function App() {
   const [status, setStatus] = useState<'idle' | 'connecting' | 'success'>('idle')
   const navigate = useNavigate()
 
-  const { isConnected, address, chainId } = useAccount()
-  const { open } = useAppKit()
+  const account = useActiveAccount()
+  const activeChain = useActiveWalletChain()
+  const switchChain = useSwitchActiveWalletChain()
 
-  // Derive verifiedAddress from wagmi state
-  const verifiedAddress = isConnected && address && chainId === baseSepolia.id ? address : null
+  // Derive verifiedAddress from thirdweb state
+  const isConnected = !!account
+  const address = account?.address
+  const chainId = activeChain?.id
+  const verifiedAddress = isConnected && address && chainId === BASE_SEPOLIA_CHAIN_ID ? address : null
 
   useEffect(() => {
     if (verifiedAddress) {
@@ -24,14 +28,35 @@ function App() {
 
   // Effect to force network switch if connected but wrong network
   useEffect(() => {
-    if (isConnected && chainId !== baseSepolia.id) {
-      // Optional: Auto-open network modal
-      open({ view: 'Networks' })
+    if (isConnected && chainId && chainId !== BASE_SEPOLIA_CHAIN_ID) {
+      // Auto-switch to Base Sepolia
+      switchChain(chain)
     }
-  }, [isConnected, chainId, open])
+  }, [isConnected, chainId, switchChain])
 
+  const isWrongNetwork = isConnected && chainId !== BASE_SEPOLIA_CHAIN_ID
 
-  const isWrongNetwork = isConnected && chainId !== baseSepolia.id
+  // Configure wallets - In-App wallet for email/social, plus external wallets
+  const wallets = [
+    inAppWallet({
+      auth: {
+        options: [
+          "email",
+          "google",
+          "apple",
+          "discord",
+          "telegram",
+          "x",
+          "github",
+          "passkey"
+        ],
+      },
+    }),
+    createWallet("io.metamask"),
+    createWallet("com.coinbase.wallet"),
+    createWallet("me.rainbow"),
+    createWallet("io.rabby"),
+  ]
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen">
@@ -66,30 +91,40 @@ function App() {
             <div className="flex flex-col gap-6">
               {isWrongNetwork ? (
                 <button
-                  onClick={() => {
-                    console.log('Opening network modal...')
-                    open({ view: 'Networks' }).catch((e) => console.error('Failed to open modal:', e))
-                  }}
+                  onClick={() => switchChain(chain)}
                   className="w-full py-4 text-lg font-semibold text-white bg-red-500/80 hover:bg-red-500 rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-500/40"
                 >
                   Switch to Base Sepolia
                 </button>
               ) : (
-                <button
-                  onClick={() => {
-                    console.log('Opening wallet modal...')
-                    open({ view: 'Connect' }).catch((e) => console.error('Failed to open modal:', e))
-                  }}
-                  className="w-full py-4 text-lg font-semibold text-white bg-primary rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/40"
-                >
-                  Connect Wallet
-                </button>
+                <div className="flex justify-center">
+                  <ConnectButton
+                    client={client}
+                    wallets={wallets}
+                    chain={chain}
+                    theme="dark"
+                    connectModal={{
+                      title: "Sign in to SigPad Admin",
+                      size: "compact",
+                    }}
+                    connectButton={{
+                      label: "Connect Wallet",
+                      style: {
+                        width: '100%',
+                        padding: '1rem 2rem',
+                        fontSize: '1.125rem',
+                        fontWeight: 600,
+                        borderRadius: '0.75rem',
+                        background: 'var(--color-primary)',
+                      }
+                    }}
+                  />
+                </div>
               )}
-
             </div>
 
             <div className="mt-4 text-xs text-gray-500">
-              Supports MetaMask, WalletConnect, and more.
+              Supports Email, Google, Apple, Discord, and external wallets.
             </div>
           </>
         )}

@@ -1,12 +1,13 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
-import { useWriteContract, useWaitForTransactionReceipt, useAccount } from 'wagmi'
+import { useSendAndConfirmTransaction, useActiveAccount, useActiveWalletChain } from 'thirdweb/react'
+import { prepareContractCall, getContract } from 'thirdweb'
 import { parseEther, decodeEventLog } from 'viem'
 import axios from 'axios'
 import type { AssetType, CreateAssetRequest } from '../types/assets'
 import { abi as ERC20Abi } from '../abi/CraftERC20Token/abi'
 import { abi as ERC721Abi } from '../abi/CraftERC721Token/abi'
-import { baseSepolia } from '@reown/appkit/networks'
+import { client, chain, BASE_SEPOLIA_CHAIN_ID } from '../lib/thirdweb'
 
 // TODO: Update with actual Factory addresses on Base Sepolia
 const FACTORY_ADDRESS_ERC20 = import.meta.env.VITE_FACTORY_ADDRESS_ERC20
@@ -31,18 +32,13 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
 
     // Transaction state
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [txHash, setTxHash] = useState<`0x${string}` | undefined>(undefined)
 
-    const { writeContractAsync } = useWriteContract()
-    const {
-        isLoading: isConfirming,
-        data: receipt,
-        status: txnStatus,
-    } = useWaitForTransactionReceipt({
-        hash: txHash,
-    })
-    const { address, chainId } = useAccount()
-    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
+    const { mutateAsync: sendAndConfirmTransaction, isPending } = useSendAndConfirmTransaction()
+    const account = useActiveAccount()
+    const activeChain = useActiveWalletChain()
+    const address = account?.address
+    const chainId = activeChain?.id
+    const verifiedAddress = address && chainId === BASE_SEPOLIA_CHAIN_ID ? address : null
 
     // Reset state when modal is opened/closed
     useEffect(() => {
@@ -54,7 +50,6 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
                 setTicker('')
                 setInitialSupply('')
                 setImageUrl('')
-                setTxHash(undefined)
                 setIsSubmitting(false)
                 setDeployedAddress('')
                 // Default back to Fungible? or keep last choice? Let's reset.
@@ -64,134 +59,95 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
         }
     }, [isOpen])
 
-    // Track processed transaction to prevent duplicate effects
-    const processedTx = useRef<string | null>(null)
-
-    // Handle post-deployment logic
-    useEffect(() => {
-        // If no hash or already processed, skip.
-        if (!txHash || processedTx.current === txHash) return
-
-        const handleSuccess = async () => {
-            // Mark as processed immediately to prevent re-entry
-            processedTx.current = txHash
-
-            try {
-                // Find the TokenCrafted event for deployed contract address
-                if (receipt) {
-                    let address = ''
-                    const currentAbi = type === 'FUNGIBLE' ? ERC20Abi : ERC721Abi
-                    for (const log of receipt.logs) {
-                        try {
-                            const decoded = decodeEventLog({
-                                abi: currentAbi,
-                                data: log.data,
-                                topics: log.topics,
-                            })
-                            if (decoded.eventName === 'TokenCrafted') {
-                                // @ts-ignore
-                                address = decoded.args.tokenContract
-                                break
-                            }
-                        } catch (e) {
-                            // verify next log
-                        }
-                    }
-
-                    setDeployedAddress(address)
-
-                    const payload: CreateAssetRequest = {
-                        name,
-                        type,
-                        image_url: imageUrl || (type === 'FUNGIBLE' ? `https://placehold.co/100x100/8b5cf6/ffffff?text=${ticker}` : ''),
-                        ticker,
-                        initial_supply: type === 'FUNGIBLE' ? initialSupply : undefined,
-                        collection_name: type === 'NFT' ? name : undefined,
-                        contract_address: address || undefined
-                    }
-
-                    // Mocking the API call if backend is not reachable
-                    try {
-                        await axios.post(`${import.meta.env.VITE_API_URL}/api/merchant/${verifiedAddress}`, payload)
-                    } catch (err) {
-                        console.warn('Backend sync failed', err)
-                    }
-                }
-
-                toast.dismiss('tx-loading')
-                toast.success('Asset created successfully')
-                onSuccess()
-
-                // Move to Step 3
-                setIsSubmitting(false)
-                setStep(3)
-            } catch (error) {
-                console.error('Post-deployment error:', error)
-                toast.dismiss('tx-loading')
-                toast.error('Token deployed but failed to save to backend')
-                setIsSubmitting(false)
-            }
-        }
-
-        const handlePending = () => {
-            // Use a specific ID to prevent duplicate toasts during re-renders
-            toast.loading('Transaction is being confirmed...', { id: 'tx-loading' })
-        }
-
-        const handleError = () => {
-            processedTx.current = txHash
-            toast.dismiss('tx-loading')
-            toast.error('Transaction failed on-chain')
-            setIsSubmitting(false)
-        }
-
-        if (txnStatus === 'success') {
-            handleSuccess()
-        } else if (txnStatus === 'pending') {
-            handlePending()
-        } else if (txnStatus === 'error') {
-            handleError()
-        }
-    }, [txnStatus, receipt, type, name, ticker, initialSupply, imageUrl, onSuccess, txHash])
-
     if (!isOpen) return null
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setIsSubmitting(true)
-        setTxHash(undefined)
 
         try {
-            let hash: `0x${string}`
+            const contractAddress = type === 'FUNGIBLE' ? FACTORY_ADDRESS_ERC20 : FACTORY_ADDRESS_ERC721
+            const abi = type === 'FUNGIBLE' ? ERC20Abi : ERC721Abi
 
+            if (!contractAddress) {
+                throw new Error(`${type === 'FUNGIBLE' ? 'ERC20' : 'ERC721'} Factory Address not configured`)
+            }
+
+            const contract = getContract({
+                client,
+                chain,
+                address: contractAddress,
+                abi: abi as any,
+            })
+
+            let transaction
             if (type === 'FUNGIBLE') {
-                if (!FACTORY_ADDRESS_ERC20) {
-                    throw new Error('ERC20 Factory Address not configured')
-                }
-                hash = await writeContractAsync({
-                    address: FACTORY_ADDRESS_ERC20,
-                    abi: ERC20Abi,
-                    functionName: 'mintERC20Token',
-                    args: [parseEther(initialSupply || '0'), name, ticker],
-                    chainId: 84532 // Base Sepolia
+                transaction = prepareContractCall({
+                    contract,
+                    method: "function mintERC20Token(uint256 _initialSupply, string _name, string _symbol)",
+                    params: [parseEther(initialSupply || '0'), name, ticker],
                 })
             } else {
-                if (!FACTORY_ADDRESS_ERC721) {
-                    throw new Error('ERC721 Factory Address not configured')
-                }
-                hash = await writeContractAsync({
-                    address: FACTORY_ADDRESS_ERC721,
-                    abi: ERC721Abi,
-                    functionName: 'mintERC721Token',
-                    args: [name, ticker],
-                    chainId: 84532 // Base Sepolia
+                transaction = prepareContractCall({
+                    contract,
+                    method: "function mintERC721Token(string _name, string _symbol)",
+                    params: [name, ticker],
                 })
             }
 
-            setTxHash(hash)
-            // toast.info('Transaction submitted. Waiting for confirmation...')
+            toast.loading('Transaction is being confirmed...', { id: 'tx-loading' })
+
+            const receipt = await sendAndConfirmTransaction(transaction)
+
+            // Find the TokenCrafted event for deployed contract address
+            let tokenAddress = ''
+            const currentAbi = type === 'FUNGIBLE' ? ERC20Abi : ERC721Abi
+            for (const log of receipt.logs) {
+                try {
+                    const decoded = decodeEventLog({
+                        abi: currentAbi,
+                        data: log.data,
+                        topics: log.topics,
+                    })
+                    if (decoded.eventName === 'TokenCrafted') {
+                        // @ts-ignore
+                        tokenAddress = decoded.args.tokenContract
+                        break
+                    }
+                } catch (e) {
+                    // verify next log
+                }
+            }
+
+            setDeployedAddress(tokenAddress)
+
+            const payload: CreateAssetRequest = {
+                name,
+                type,
+                image_url: imageUrl || (type === 'FUNGIBLE' ? `https://placehold.co/100x100/8b5cf6/ffffff?text=${ticker}` : ''),
+                ticker,
+                initial_supply: type === 'FUNGIBLE' ? initialSupply : undefined,
+                collection_name: type === 'NFT' ? name : undefined,
+                contract_address: tokenAddress || undefined
+            }
+
+            // Mocking the API call if backend is not reachable
+            try {
+                await axios.post(`${import.meta.env.VITE_API_URL}/api/merchant/${verifiedAddress}`, payload)
+            } catch (err) {
+                console.warn('Backend sync failed', err)
+            }
+
+            toast.dismiss('tx-loading')
+            toast.success('Asset created successfully')
+            onSuccess()
+
+            // Move to Step 3
+            setIsSubmitting(false)
+            setStep(3)
         } catch (error: any) {
             console.error(error)
+            toast.dismiss('tx-loading')
             toast.error(error.message || 'Failed to deploy asset')
             setIsSubmitting(false)
         }
@@ -349,19 +305,19 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
                                 type="button"
                                 onClick={() => setStep(1)}
                                 className="px-4 py-3.5 text-base font-semibold text-zinc-400 hover:text-white transition-colors"
-                                disabled={isSubmitting || isConfirming}
+                                disabled={isSubmitting || isPending}
                             >
                                 Back
                             </button>
                             <button
                                 type="submit"
-                                disabled={isSubmitting || isConfirming}
+                                disabled={isSubmitting || isPending}
                                 className="flex-1 py-3.5 text-base font-semibold text-white bg-primary rounded-xl transition-all hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
-                                {isSubmitting || isConfirming ? (
+                                {isSubmitting || isPending ? (
                                     <>
                                         <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
-                                        {isConfirming ? 'Confirming...' : 'Signing...'}
+                                        {isPending ? 'Confirming...' : 'Signing...'}
                                     </>
                                 ) : (
                                     type === 'FUNGIBLE' ? 'Create Token' : 'Create Collection'
