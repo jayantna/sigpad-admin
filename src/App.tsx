@@ -3,30 +3,24 @@ import { useNavigate } from 'react-router-dom'
 import { useAppKit } from '@reown/appkit/react'
 import { useAccount } from 'wagmi'
 import { baseSepolia } from '@reown/appkit/networks'
-import { useVerification } from './context/VerificationContext'
 
 function App() {
   const [status, setStatus] = useState<'idle' | 'connecting' | 'success'>('idle')
   const navigate = useNavigate()
-  const { login, verifiedAddress } = useVerification()
 
   const { isConnected, address, chainId } = useAccount()
   const { open } = useAppKit()
+
+  // Derive verifiedAddress from wagmi state
+  const verifiedAddress = isConnected && address && chainId === baseSepolia.id ? address : null
 
   useEffect(() => {
     if (verifiedAddress) {
       setStatus('success')
     } else {
-      if (isConnected && address) {
-        if (chainId === baseSepolia.id) {
-          // Auto-login if connected and on correct network
-          login(address)
-        }
-      } else {
-        setStatus('idle')
-      }
+      setStatus('idle')
     }
-  }, [verifiedAddress, isConnected, address, chainId, login])
+  }, [verifiedAddress])
 
   // Effect to force network switch if connected but wrong network
   useEffect(() => {

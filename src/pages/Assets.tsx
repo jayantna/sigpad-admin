@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CreateAssetModal from '../components/CreateAssetModal'
 import type { Asset } from '../types/assets'
-import { useVerification } from '../context/VerificationContext'
+import { useAccount } from 'wagmi'
+import { baseSepolia } from '@reown/appkit/networks'
 import axios from 'axios'
 
 // Mock data removed
@@ -13,7 +14,8 @@ export default function Assets() {
     const [assets, setAssets] = useState<Asset[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-    const { verifiedAddress } = useVerification()
+    const { address, chainId } = useAccount()
+    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
 
 
     const fetchAssets = async () => {

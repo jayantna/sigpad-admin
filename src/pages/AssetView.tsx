@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { useVerification } from '../context/VerificationContext'
+import { useAccount } from 'wagmi'
+import { baseSepolia } from '@reown/appkit/networks'
 import type { Asset } from '../types/assets'
 
 export default function AssetView() {
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const contractAddress = searchParams.get('contract_address')
-    const { verifiedAddress } = useVerification()
+    const { address, chainId } = useAccount()
+    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
     const [asset, setAsset] = useState<Asset | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 

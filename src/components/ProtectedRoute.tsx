@@ -1,8 +1,14 @@
 import { Navigate, Outlet } from 'react-router-dom'
-import { useVerification } from '../context/VerificationContext'
+import { useAccount } from 'wagmi'
+import { baseSepolia } from '@reown/appkit/networks'
 
 export default function ProtectedRoute() {
-    const { verifiedAddress, isLoading } = useVerification()
+    const { address, status, chainId } = useAccount()
+
+    const isLoading = status === 'reconnecting' || status === 'connecting'
+
+    // Only consider verified if connected to Base Sepolia
+    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
 
     if (isLoading) {
         return (

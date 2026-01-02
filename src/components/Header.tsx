@@ -1,14 +1,19 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
-import { useVerification } from '../context/VerificationContext'
+import { useAccount, useDisconnect } from 'wagmi'
+import { baseSepolia } from '@reown/appkit/networks'
 
 export default function Header() {
-    const { verifiedAddress, logout } = useVerification()
+    const { address, chainId } = useAccount()
+    const { disconnect } = useDisconnect()
     const navigate = useNavigate()
     const location = useLocation()
 
+    // Only consider verified if connected to Base Sepolia
+    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
+
     const handleLogout = () => {
-        logout()
+        disconnect()
         navigate('/')
     }
 

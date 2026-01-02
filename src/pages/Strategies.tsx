@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useVerification } from '../context/VerificationContext'
+import { useAccount } from 'wagmi'
+import { baseSepolia } from '@reown/appkit/networks'
 import type { Strategy } from '../types/strategies'
 import axios from 'axios'
 
 export default function Strategies() {
     const navigate = useNavigate()
-    const { verifiedAddress } = useVerification()
+    const { address, chainId } = useAccount()
+    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
     const [strategies, setStrategies] = useState<Strategy[]>([])
     const [isLoading, setIsLoading] = useState(true)
 

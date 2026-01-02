@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
-import { useVerification } from '../context/VerificationContext'
+import { useAccount } from 'wagmi'
+import { baseSepolia } from '@reown/appkit/networks'
 import type { Strategy, Rule, Condition, Action } from '../types/strategies'
 import { toast } from 'sonner'
 import type { Asset } from '../types/assets'
@@ -9,7 +10,8 @@ import type { Asset } from '../types/assets'
 export default function StrategyBuilder() {
     const navigate = useNavigate()
     const { strategyId } = useParams()
-    const { verifiedAddress } = useVerification()
+    const { address, chainId } = useAccount()
+    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
     const [isLoadingAssets, setIsLoadingAssets] = useState(true)
     const [isLoadingStrategy, setIsLoadingStrategy] = useState(false)
     const [assets, setAssets] = useState<Asset[]>([])

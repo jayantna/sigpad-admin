@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
-import { useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
+import { useWriteContract, useWaitForTransactionReceipt, useAccount } from 'wagmi'
 import { parseEther, decodeEventLog } from 'viem'
 import axios from 'axios'
 import type { AssetType, CreateAssetRequest } from '../types/assets'
 import { abi as ERC20Abi } from '../abi/CraftERC20Token/abi'
 import { abi as ERC721Abi } from '../abi/CraftERC721Token/abi'
-import { useVerification } from '../context/VerificationContext'
+import { baseSepolia } from '@reown/appkit/networks'
 
 // TODO: Update with actual Factory addresses on Base Sepolia
 const FACTORY_ADDRESS_ERC20 = import.meta.env.VITE_FACTORY_ADDRESS_ERC20
@@ -41,8 +41,8 @@ export default function CreateAssetModal({ isOpen, onClose, onSuccess }: CreateA
     } = useWaitForTransactionReceipt({
         hash: txHash,
     })
-    const { verifiedAddress } = useVerification()
-
+    const { address, chainId } = useAccount()
+    const verifiedAddress = address && chainId === baseSepolia.id ? address : null
 
     // Reset state when modal is opened/closed
     useEffect(() => {
