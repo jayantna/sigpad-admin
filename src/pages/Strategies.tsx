@@ -97,9 +97,7 @@ export default function Strategies() {
                                 <div>
                                     <div className="flex items-center gap-3 mb-2">
                                         <h3 className="text-xl font-bold text-white">{strategy.name}</h3>
-                                        <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${strategy.is_active ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
-                                            {strategy.is_active ? 'Active' : 'Inactive'}
-                                        </span>
+
                                     </div>
                                     <p className="text-zinc-400 text-sm">
                                         {strategy.rules.length} Rule{strategy.rules.length !== 1 ? 's' : ''} configured
@@ -112,7 +110,7 @@ export default function Strategies() {
 
                             <div className="mt-4 pt-4 border-t border-white/5 flex gap-4 text-sm text-zinc-500 font-mono">
                                 <div>ID: {strategy.strategy_id}</div>
-                                {strategy.priority && <div>Priority: {strategy.priority}</div>}
+
                             </div>
                         </div>
                     ))}
