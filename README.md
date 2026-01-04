@@ -1,73 +1,96 @@
-# React + TypeScript + Vite
+# SigPad Admin Dashboard 🛡️
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A powerful and modern admin dashboard for the SigPad platform, built to manage blockchain assets and configure dynamic payment strategies. This application leverages the latest web technologies including React 19, Vite, and Thirdweb for a seamless and secure user experience.
 
-Currently, two official plugins are available:
+## 🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### 🔐 Secure Authentication
+- **Multi-method Login**: Sign in using Email, Google, Apple, Discord, X (Twitter), GitHub, or Passkeys.
+- **Web3 Wallet Support**: Connect with MetaMask, Coinbase Wallet, Rainbow, Rabby, and more.
+- **Smart Accounts**: Built-in support for Account Abstraction with gasless transactions via Thirdweb.
 
-## React Compiler
+### 💰 Asset Management
+- **Dashboard**: Real-time overview of your digital assets.
+- **Transfer & Withdraw**: Securely transfer ERC20 tokens and ERC721 NFTs.
+- **Custom Tokens**: Add and manage custom token contracts directly from the UI.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 🛠️ Strategy Builder
+- **Dynamic Rules Engine**: Create complex payment strategies with custom triggers and conditions.
+- **Visual Editor**: Intuitive "Strategy Canvas" for building and visualizing rule flows.
+- **Action Management**: Define specific actions like Minting, Transfers, or API calls based on rule outcomes.
+- **Strategy Lifecycle**: Create, edit, and manage multiple payment strategies.
 
-## Expanding the ESLint configuration
+## 🛠️ Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Framework**: [React 19](https://react.dev/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
+- **Web3 SDK**: [Thirdweb](https://thirdweb.com/) & [Viem](https://viem.sh/)
+- **Routing**: [React Router v7](https://reactrouter.com/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Notifications**: [Sonner](https://sonner.emilkowal.ski/)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🏁 Getting Started
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Prerequisites
+- Node.js (v18 or higher recommended)
+- npm or yarn
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd sigpad-admin
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Environment Setup**
+   Create a `.env` file in the root directory and add your Thirdweb Client ID:
+   ```env
+   VITE_THIRDWEB_CLIENT_ID=your_client_id_here
+   ```
+   *Note: You can get a Client ID from the [Thirdweb Dashboard](https://thirdweb.com/dashboard).*
+
+### Running Locally
+
+Start the development server:
+
+```bash
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The application will be available at `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 📜 Available Scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- `npm run dev`: Starts the development server.
+- `npm run build`: Type-checks and builds the application for production.
+- `npm run lint`: Runs ESLint to check for code quality issues.
+- `npm run preview`: Previews the production build locally.
+
+## 📂 Project Structure
+
 ```
+src/
+├── components/      # Reusable UI components
+├── pages/           # Application pages (Strategies, Assets, etc.)
+├── context/         # React Context providers
+├── lib/             # Utility libraries (Thirdweb config)
+├── provider/        # Global providers
+├── types/           # TypeScript definitions
+├── App.tsx          # Main entry route (Login)
+└── main.tsx         # Route definitions and app rendering
+```
+
+## 🔒 Security
+
+This dashboard is intended for administrative use. Ensure that you have the necessary permissions and that your wallet is whitelisted (if applicable) for performing sensitive operations like asset withdrawals.
+
+## 📄 License
+
+This project is private property of SigPad.
