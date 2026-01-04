@@ -9,6 +9,8 @@ export interface Action {
     type: 'DISCOUNT_PERCENT' | 'MINT_ASSET' | 'BURN_ASSET';
     value?: number; // For DISCOUNT_PERCENT
     asset_id?: string; // For MINT_ASSET
+    token_type?: 'ERC20' | 'ERC721';
+    image_url?: string; // For MINT_ASSET (NFTs)
     amount?: number; // For MINT_ASSET
     burn_asset_id?: string; // For BURN_ASSET
     burn_amount?: number; // For BURN_ASSET

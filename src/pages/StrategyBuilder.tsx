@@ -590,7 +590,27 @@ export default function StrategyBuilder() {
                                                         <label className="text-xs text-zinc-500">Asset to Mint</label>
                                                         <select
                                                             value={currentRule.action.asset_id || ''}
-                                                            onChange={(e) => updateAction('asset_id', e.target.value)}
+                                                            onChange={(e) => {
+                                                                const selectedId = e.target.value
+                                                                const asset = assets.find(a => a.contract_address === selectedId)
+                                                                console.log('Selected Mint Asset:', asset)
+
+                                                                // Default to ERC20 if type is FUNGIBLE or missing/unknown, unless explicitly NFT
+                                                                // But checking user report saying NFT gets ERC20, implies it might be getting FUNGIBLE type?
+                                                                // Let's invert the check to be explicit about NFT
+                                                                const assetType = asset?.type?.toUpperCase() === 'NFT' ? 'ERC721' : 'ERC20'
+                                                                console.log('Calculated Type:', assetType)
+
+                                                                setCurrentRule(prev => ({
+                                                                    ...prev,
+                                                                    action: {
+                                                                        ...prev.action,
+                                                                        asset_id: selectedId,
+                                                                        token_type: assetType,
+                                                                        image_url: asset?.image_url
+                                                                    }
+                                                                }))
+                                                            }}
                                                             className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50"
                                                         >
                                                             <option value="" disabled>Select Asset</option>
@@ -619,7 +639,23 @@ export default function StrategyBuilder() {
                                                         <label className="text-xs text-zinc-500">Asset to Burn</label>
                                                         <select
                                                             value={currentRule.action.burn_asset_id || ''}
-                                                            onChange={(e) => updateAction('burn_asset_id', e.target.value)}
+                                                            onChange={(e) => {
+                                                                const selectedId = e.target.value
+                                                                const asset = assets.find(a => a.contract_address === selectedId)
+                                                                console.log('Selected Burn Asset:', asset)
+                                                                const assetType = asset?.type?.toUpperCase() === 'NFT' ? 'ERC721' : 'ERC20'
+                                                                console.log('Calculated Type:', assetType)
+
+                                                                setCurrentRule(prev => ({
+                                                                    ...prev,
+                                                                    action: {
+                                                                        ...prev.action,
+                                                                        burn_asset_id: selectedId,
+                                                                        token_type: assetType,
+                                                                        image_url: asset?.image_url
+                                                                    }
+                                                                }))
+                                                            }}
                                                             className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50"
                                                         >
                                                             <option value="" disabled>Select Asset</option>

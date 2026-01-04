@@ -127,7 +127,6 @@ export default function AssetManagement() {
         }
 
         fetchBalance()
-        // Poll every 10s? No, just on change.
     }, [selectedAsset, contractAddressInput, verifiedAddress, assetType])
 
     // Handler when selecting an asset from lists
